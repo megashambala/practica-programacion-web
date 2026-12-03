@@ -272,6 +272,78 @@ function guardarCambios(event) {
             mostrarMensaje(error.message, "danger");
         });
 }
+function cargarCarrito() {
+    let carrito = obtenerCarrito();
+    let cuerpo = document.getElementById("cuerpoCarrito");
+    let total = 0;
+    cuerpo.innerHTML = "";
+
+    if (carrito.length === 0) {
+        cuerpo.innerHTML = `<tr><td colspan="4" class="text-center">El carrito está vacío</td></tr>`;
+        document.getElementById("total").innerHTML = "0 €";
+        return;
+    }
+
+    carrito.forEach(c => {
+        total += Number(c.price);
+        cuerpo.innerHTML += `
+            <tr>
+                <td>${c.name}</td>
+                <td>${c.price} €</td>
+                <td><img src="${c.image}" class="img-thumbnail foto-coche" alt="${c.name}"></td>
+                <td><button class="btn btn-danger btn-sm" onclick="quitarDelCarrito('${c._id}')">Quitar</button></td>
+            </tr>`;
+    });
+
+    document.getElementById("total").innerHTML = `${total} €`;
+}
+
+function quitarDelCarrito(id) {
+    let carrito = obtenerCarrito().filter(c => c._id !== id);
+    localStorage.setItem("carrito", JSON.stringify(carrito));
+    cargarCarrito();
+}
+
+function limpiarCarrito() {
+    localStorage.removeItem("carrito");
+    cargarCarrito();
+}
+
+function comprarCarrito() {
+    let carrito = obtenerCarrito();
+
+    if (carrito.length === 0) {
+        mostrarMensaje("El carrito está vacío", "warning");
+        return;
+    }
+
+    let token = localStorage.getItem("token");
+
+    let peticiones = carrito.map(c =>
+        fetch(`${API}/cars/buy/${c._id}`, {
+            method: "POST",
+            headers: { "Authorization": `Bearer ${token}` }
+        })
+    );
+
+    Promise.all(peticiones)
+        .then(respuestas => {
+            let fallidas = respuestas.filter(r => !r.ok).length;
+
+            localStorage.removeItem("carrito");
+            cargarCarrito();
+
+            if (fallidas === 0) {
+                mostrarMensaje("Compra realizada correctamente", "success");
+            } else {
+                mostrarMensaje(`${fallidas} coche(s) no se pudieron comprar, puede que ya estén vendidos`, "warning");
+            }
+        })
+        .catch(() => {
+            mostrarMensaje("Error de conexión al comprar", "danger");
+        });
+}
+
 if (document.getElementById("cuerpoCoches")) {
     cargarCoches();
 }
@@ -280,4 +352,7 @@ if (document.getElementById("cuerpoMisCoches")) {
 }
 if (document.getElementById("formEditar")) {
     cargarCocheParaEditar();
+}
+if (document.getElementById("cuerpoCarrito")) {
+    cargarCarrito();
 }
