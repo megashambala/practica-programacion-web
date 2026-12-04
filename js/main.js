@@ -344,6 +344,93 @@ function comprarCarrito() {
         });
 }
 
+function cargarEstadisticas() {
+    let token = localStorage.getItem("token");
+
+    fetch(`${API}/cars`, {
+        headers: { "Authorization": `Bearer ${token}` }
+    })
+        .then(response => {
+            if (!response.ok) throw new Error("No se pudieron cargar los coches");
+            return response.json();
+        })
+        .then(coches => {
+            let vendidos = coches.filter(c => c.state === "Comprado").length;
+            let noVendidos = coches.length - vendidos;
+            dibujarGrafico(vendidos, noVendidos);
+        })
+        .catch(error => {
+            mostrarMensaje(error.message, "danger");
+        });
+}
+
+function dibujarGrafico(vendidos, noVendidos) {
+    new Chart(document.getElementById("grafico"), {
+        type: "pie",
+        data: {
+            labels: ["Vendidos", "No vendidos"],
+            datasets: [{
+                data: [vendidos, noVendidos],
+                backgroundColor: ["#6c757d", "#f8b018"]
+            }]
+        },
+        options: {
+            plugins: {
+                title: { display: true, text: "Coches vendidos y no vendidos" }
+            }
+        }
+    });
+}
+
+function cargarMapa() {
+    let token = localStorage.getItem("token");
+
+    fetch(`${API}/users/locations`, {
+        headers: { "Authorization": `Bearer ${token}` }
+    })
+        .then(response => {
+            if (!response.ok) throw new Error("No se pudieron cargar las ubicaciones");
+            return response.json();
+        })
+        .then(usuarios => {
+            dibujarMapa(usuarios);
+        })
+        .catch(error => {
+            mostrarMensaje(error.message, "danger");
+        });
+}
+
+function dibujarMapa(usuarios) {
+    let validos = usuarios.filter(u =>
+        Math.abs(u.latitude) <= 90 && Math.abs(u.longitude) <= 180
+    );
+
+    let marcadores = validos.map(u => new ol.Feature({
+        geometry: new ol.geom.Point(ol.proj.fromLonLat([u.longitude, u.latitude])),
+        name: u.username
+    }));
+
+    new ol.Map({
+        target: "map",
+        layers: [
+            new ol.layer.Tile({ source: new ol.source.OSM() }),
+            new ol.layer.Vector({
+                source: new ol.source.Vector({ features: marcadores }),
+                style: new ol.style.Style({
+                    image: new ol.style.Circle({
+                        radius: 7,
+                        fill: new ol.style.Fill({ color: "#f8b018" }),
+                        stroke: new ol.style.Stroke({ color: "#1a2b3b", width: 2 })
+                    })
+                })
+            })
+        ],
+        view: new ol.View({
+            center: ol.proj.fromLonLat([0, 30]),
+            zoom: 2
+        })
+    });
+}
 if (document.getElementById("cuerpoCoches")) {
     cargarCoches();
 }
@@ -355,4 +442,8 @@ if (document.getElementById("formEditar")) {
 }
 if (document.getElementById("cuerpoCarrito")) {
     cargarCarrito();
+}
+if (document.getElementById("grafico")) {
+    cargarEstadisticas();
+    cargarMapa();
 }
