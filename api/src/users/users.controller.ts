@@ -1,4 +1,12 @@
-import { Body, Controller, HttpCode, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { UsersService } from './users.service';
 import { RegisterUserDto } from './dto/register-user.dto';
 
@@ -10,5 +18,11 @@ export class UsersController {
   @HttpCode(201)
   register(@Body() dto: RegisterUserDto) {
     return this.usersService.register(dto);
+  }
+
+  @Get('locations')
+  @UseGuards(JwtAuthGuard)
+  locations() {
+    return this.usersService.findLocations();
   }
 }

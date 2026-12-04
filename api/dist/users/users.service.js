@@ -90,6 +90,9 @@ let UsersService = class UsersService {
             throw err;
         }
     }
+    findLocations() {
+        return this.userModel.find({}, { _id: 0, username: 1, latitude: 1, longitude: 1 });
+    }
     findByEmail(email) {
         return this.userModel.findOne({ email });
     }
