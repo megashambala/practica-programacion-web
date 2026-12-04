@@ -1,4 +1,5 @@
 const API = "https://practicaprogramacionweb.duckdns.org";
+//const API = "http://localhost:3000";
 
 // Muestra una alerta de Bootstrap en el <div id="mensaje">
 function mostrarMensaje(texto, tipo) {
