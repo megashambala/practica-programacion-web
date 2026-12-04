@@ -90,6 +90,9 @@ let UsersService = class UsersService {
             throw err;
         }
     }
+    findByEmail(email) {
+        return this.userModel.findOne({ email });
+    }
 };
 exports.UsersService = UsersService;
 exports.UsersService = UsersService = __decorate([

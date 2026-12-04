@@ -54,4 +54,8 @@ export class UsersService {
       throw err;
     }
   }
+
+  findByEmail(email: string) {
+    return this.userModel.findOne({ email });
+  }
 }
