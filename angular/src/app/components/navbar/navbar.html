@@ -1,0 +1,23 @@
+<nav class="navbar navbar-expand-lg navbar-dark">
+  <div class="container-fluid">
+    <a class="navbar-brand" routerLink="/coches"><img src="img/stormlinemotors.png" alt="StormLine Motors" height="100"></a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="menuNav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" [class.active]="cochesActivo" routerLink="/coches">Coches</a></li>
+        <li class="nav-item"><a class="nav-link" [class.active]="misCochesActivo" routerLink="/mis-coches">Mis coches</a></li>
+        <li class="nav-item"><a class="nav-link" [class.active]="estadisticasActivo" routerLink="/estadisticas">Estadísticas</a></li>
+      </ul>
+
+      <div class="d-flex align-items-center">
+        <span class="navbar-text me-3">{{ usuario }}</span>
+        <a routerLink="/carrito" class="text-white me-3"><i class="fa-solid fa-cart-shopping"></i></a>
+        <button class="btn btn-outline-light btn-sm" (click)="cerrarSesion()">Cerrar sesión</button>
+      </div>
+    </div>
+  </div>
+</nav>
